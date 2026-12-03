@@ -109,15 +109,25 @@ CREATE TABLE nomina_deportista (
 ) ENGINE=InnoDB;
 
 -- Vincula cada disciplina deportiva con las categorías habilitadas para competir.
-CREATE TABLE disciplina_categoria (
-    id_disciplina_categoria INT AUTO_INCREMENT PRIMARY KEY,
-    id_disciplina INT NOT NULL,
-    id_categoria INT NOT NULL,
-    CONSTRAINT uq_disciplina_categoria UNIQUE (id_disciplina, id_categoria),
-    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina)
+
+CREATE TABLE deportista_categoria (
+    id_deportista_categoria INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_inscripcion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    dorsal INT NULL,
+    es_capitan BOOLEAN NOT NULL DEFAULT FALSE,
+    id_nomina_deportista INT NOT NULL,
+    id_disciplina_categoria INT NOT NULL,
+    id_prueba INT NULL,
+    id_equipo INT NULL,
+    CONSTRAINT chk_depcat_dorsal CHECK (dorsal IS NULL OR dorsal > 0),
+    FOREIGN KEY (id_nomina_deportista) REFERENCES nomina_deportista(id_nomina_deportista)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (id_disciplina_categoria) REFERENCES disciplina_categoria(id_disciplina_categoria)
         ON UPDATE CASCADE ON DELETE RESTRICT,
-    FOREIGN KEY (id_categoria) REFERENCES categoria(id_categoria)
-        ON UPDATE CASCADE ON DELETE RESTRICT
+    FOREIGN KEY (id_prueba) REFERENCES prueba(id_prueba)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo)
+        ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Detalla las modalidades específicas dentro de una disciplina y categoría (ej. 100m planos, posta 4x100).
