@@ -1,5 +1,4 @@
 USE db_competencias_deportivas_javierguarnizo;
-DELIMITER //
 
 -- ============================================================================
 -- 1. Validar que la fecha de fin no sea menor a la fecha de inicio en fase_torneo
@@ -142,4 +141,22 @@ BEGIN
     SET MESSAGE_TEXT = 'Error: Por seguridad contable, los registros de pago no pueden ser eliminados.';
 END //
 
-DELIMITER ;
+-- 10. Inscripciones fuera del horario de competencia, realizado en clases
+CREATE TRIGGER trg_validar_fecha_inscripcion
+BEFORE INSERT ON nomina_deportista
+FOR EACH ROW
+BEGIN
+    DECLARE v_fecha_inicio DATE;
+    DECLARE v_fecha_fin DATE;
+
+    SELECT c.fecha_inicio_inscripcion, c.fecha_fin_inscripcion
+    INTO v_fecha_inicio, v_fecha_fin
+    FROM competencia c
+    JOIN registro_delegacion rd ON c.id_competencia = rd.id_competencia
+    WHERE rd.id_registro_delegacion = NEW.id_registro_delegacion;
+
+    IF CURDATE() NOT BETWEEN v_fecha_inicio AND v_fecha_fin THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Error: No se puede registrar en nomina fuera del periodo oficial de inscripciones.';
+    END IF;
+END;
